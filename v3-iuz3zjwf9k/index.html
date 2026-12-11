@@ -2239,11 +2239,13 @@
           if (!window.Upscaler) throw new Error('Upscaler ライブラリが読み込めていません');
           if (!ModelCtor) throw new Error('モデル定義が読み込めていません');
           text.textContent = 'モデル読み込み中…';
-          if (!upscaleInstances[scale]) upscaleInstances[scale] = new Upscaler({ model: ModelCtor });
-          const inst = upscaleInstances[scale];
+          const inst = new Upscaler({ model: ModelCtor });
+          upscaleInstances[scale] = inst;
           await inst.ready;
           text.textContent = `拡大処理中… 0%（backend: ${window.tf.getBackend ? window.tf.getBackend() : '?'}）`;
-          const out = await inst.upscale(fullSourceCanvas, {
+          const srcDataUrl = fullSourceCanvas.toDataURL('image/png');
+          const out = await inst.upscale(srcDataUrl, {
+            patchSize: 64,
             padding: 2,
             progress: (pct) => {
               const v = Math.round(parseFloat(pct) * 100);
@@ -2269,6 +2271,9 @@
           bar.style.width = '0%';
           showToast('アップスケール失敗（モーダル内のエラーを確認）');
         } finally {
+          const doneInst = upscaleInstances[scale];
+          if (doneInst && doneInst.dispose) { try { doneInst.dispose(); } catch (e) {} }
+          delete upscaleInstances[scale];
           upscaleRunning = false;
           startBtn.classList.remove('hidden');
           cancelBtn.textContent = '閉じる';
