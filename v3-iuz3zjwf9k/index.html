@@ -2202,8 +2202,13 @@
 
       document.getElementById('upscaleOpenBtn').addEventListener('click', () => {
         if (!hasImage) { showToast('先に画像を開いてください'); return; }
-        wrap.classList.add('hidden');
+        wrap.classList.remove('hidden');
         bar.style.width = '0%';
+        text.textContent =
+          '準備OK / Upscaler:' + (window.Upscaler ? 'OK' : 'NG') +
+          ' 2xモデル:' + (window.ESRGANSlim2x ? 'OK' : 'NG') +
+          ' 4xモデル:' + (window.ESRGANSlim4x ? 'OK' : 'NG') +
+          ' tf:' + (window.tf ? 'OK' : 'NG');
         cancelBtn.textContent = '閉じる';
         startBtn.classList.remove('hidden');
         paintScaleButtons();
@@ -2230,11 +2235,14 @@
         text.textContent = 'モデル読み込み中…（初回は少し待ちます）';
         try {
           const ModelCtor = scale === 4 ? window.ESRGANSlim4x : window.ESRGANSlim2x;
-          if (!window.Upscaler || !ModelCtor) throw new Error('library not loaded');
+          if (!window.tf) throw new Error('tf ライブラリが読み込めていません');
+          if (!window.Upscaler) throw new Error('Upscaler ライブラリが読み込めていません');
+          if (!ModelCtor) throw new Error('モデル定義が読み込めていません');
+          text.textContent = 'モデル読み込み中…';
           if (!upscaleInstances[scale]) upscaleInstances[scale] = new Upscaler({ model: ModelCtor });
           const inst = upscaleInstances[scale];
           await inst.ready;
-          text.textContent = '拡大処理中… 0%';
+          text.textContent = `拡大処理中… 0%（backend: ${window.tf.getBackend ? window.tf.getBackend() : '?'}）`;
           const out = await inst.upscale(fullSourceCanvas, {
             padding: 2,
             progress: (pct) => {
@@ -2256,7 +2264,10 @@
           showToast(`AIアップスケール完了 (${c.width}×${c.height})`);
         } catch (e) {
           console.error(e);
-          showToast('アップスケールを中止／失敗しました');
+          const msg = ((e && e.name) ? e.name + ': ' : '') + ((e && e.message) ? e.message : String(e));
+          text.textContent = 'エラー: ' + msg.slice(0, 280);
+          bar.style.width = '0%';
+          showToast('アップスケール失敗（モーダル内のエラーを確認）');
         } finally {
           upscaleRunning = false;
           startBtn.classList.remove('hidden');
