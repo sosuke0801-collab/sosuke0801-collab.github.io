@@ -355,7 +355,7 @@
           <!-- Dedicated 3-Color Gradient Presets -->
           <div class="space-y-1.5 pb-1">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-gray-300">3色プリセット</span>
+              <span class="text-[11px] font-semibold text-gray-300">4色プリセット</span>
               <div class="flex items-center gap-1">
                 <button id="overwriteGradPresetBtn" type="button" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 font-semibold border border-blue-500/35 transition active:scale-95">
                   上書き
@@ -391,37 +391,51 @@
           <!-- 3 Color Pickers -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs">
-              <span class="text-gray-400">3色カラー</span>
+              <span class="text-gray-400">4色カラー</span>
               <button id="reverseGradColorsBtn" type="button" class="text-[11px] text-blue-400 hover:text-blue-300 font-medium">反転 ⇄</button>
             </div>
             <div id="gradPreviewBar" class="h-3 w-full rounded-lg border border-white/15 shadow-inner"></div>
 
-            <div class="grid grid-cols-3 gap-2 pt-0.5">
+            <div class="grid grid-cols-4 gap-2 pt-0.5">
               <div class="flex flex-col items-center gap-1 bg-panelSub p-1.5 rounded-xl border border-borderSubtle hover:border-blue-500/50 transition">
                 <span class="text-[10px] font-semibold text-gray-300">① 始点</span>
                 <button type="button" id="gradColor1" class="w-full h-7 rounded-lg border border-white/15 shadow-inner" style="background:#ff9a76"></button>
                 <span id="hexGrad1" class="text-[10px] font-mono text-gray-400 uppercase">#FF9A76</span>
               </div>
               <div class="flex flex-col items-center gap-1 bg-panelSub p-1.5 rounded-xl border border-borderSubtle hover:border-blue-500/50 transition">
-                <span class="text-[10px] font-semibold text-gray-300">② 中間</span>
+                <span class="text-[10px] font-semibold text-gray-300">② 中間1</span>
                 <button type="button" id="gradColor2" class="w-full h-7 rounded-lg border border-white/15 shadow-inner" style="background:#c084fc"></button>
                 <span id="hexGrad2" class="text-[10px] font-mono text-gray-400 uppercase">#C084FC</span>
               </div>
               <div class="flex flex-col items-center gap-1 bg-panelSub p-1.5 rounded-xl border border-borderSubtle hover:border-blue-500/50 transition">
-                <span class="text-[10px] font-semibold text-gray-300">③ 終点</span>
-                <button type="button" id="gradColor3" class="w-full h-7 rounded-lg border border-white/15 shadow-inner" style="background:#1e293b"></button>
-                <span id="hexGrad3" class="text-[10px] font-mono text-gray-400 uppercase">#1E293B</span>
+                <span class="text-[10px] font-semibold text-gray-300">③ 中間2</span>
+                <button type="button" id="gradColor3" class="w-full h-7 rounded-lg border border-white/15 shadow-inner" style="background:#6366f1"></button>
+                <span id="hexGrad3" class="text-[10px] font-mono text-gray-400 uppercase">#6366F1</span>
+              </div>
+              <div class="flex flex-col items-center gap-1 bg-panelSub p-1.5 rounded-xl border border-borderSubtle hover:border-blue-500/50 transition">
+                <span class="text-[10px] font-semibold text-gray-300">④ 終点</span>
+                <button type="button" id="gradColor4" class="w-full h-7 rounded-lg border border-white/15 shadow-inner" style="background:#1e293b"></button>
+                <span id="hexGrad4" class="text-[10px] font-mono text-gray-400 uppercase">#1E293B</span>
               </div>
             </div>
           </div>
 
-          <!-- Midpoint Slider + On-Canvas Handle Controls -->
-          <div>
-            <div class="flex justify-between text-xs mb-0.5">
-              <span class="text-gray-400">中間点の位置</span>
-              <span id="valGradMid" class="font-mono text-gray-200">50%</span>
+          <!-- Midpoint Sliders + On-Canvas Handle Controls -->
+          <div class="space-y-2.5">
+            <div>
+              <div class="flex justify-between text-xs mb-0.5">
+                <span class="text-gray-400">中間1の位置</span>
+                <span id="valGradMid2" class="font-mono text-gray-200">33%</span>
+              </div>
+              <input type="range" id="gradMid2" min="5" max="90" value="33" />
             </div>
-            <input type="range" id="gradMid" min="5" max="95" value="50" />
+            <div>
+              <div class="flex justify-between text-xs mb-0.5">
+                <span class="text-gray-400">中間2の位置</span>
+                <span id="valGradMid3" class="font-mono text-gray-200">67%</span>
+              </div>
+              <input type="range" id="gradMid3" min="10" max="95" value="67" />
+            </div>
           </div>
 
           <div class="flex items-center justify-between gap-2 pt-0.5">
@@ -621,7 +635,7 @@
   <!-- Modal for Saving 3-Color Gradient Preset -->
   <div id="gradPresetModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-panel border border-borderSubtle rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3">
-      <h3 class="text-sm font-bold text-white">3色グラデーション保存</h3>
+      <h3 class="text-sm font-bold text-white">4色グラデーション保存</h3>
       <input id="gradPresetNameInput" type="text" maxlength="24" placeholder="カラーセット名" class="w-full px-3 py-2 rounded-xl bg-[#0f1116] border border-borderSubtle text-sm text-white focus:outline-none focus:border-blue-500" />
       <div class="flex justify-end gap-2 pt-1">
         <button id="cancelGradPresetBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs text-gray-300 hover:bg-white/5">キャンセル</button>
@@ -745,8 +759,10 @@
       gradOpacity: 35,
       gradColor1: '#ff9a76',
       gradColor2: '#c084fc',
-      gradColor3: '#1e293b',
-      gradMid: 50,
+      gradColor3: '#6366f1',
+      gradColor4: '#1e293b',
+      gradMid2: 33,
+      gradMid3: 67,
       gradType: 'linear',
       gradStart: { x: 0.5, y: 0.08 },
       gradEnd: { x: 0.5, y: 0.92 },
@@ -1164,7 +1180,8 @@
       const sy = state.gradStart.y * h;
       const ex = state.gradEnd.x * w;
       const ey = state.gradEnd.y * h;
-      const midStop = Math.min(0.95, Math.max(0.05, state.gradMid / 100));
+      const stop2 = Math.min(0.9, Math.max(0.05, state.gradMid2 / 100));
+      const stop3 = Math.min(0.95, Math.max(stop2 + 0.05, state.gradMid3 / 100));
 
       let grad;
       if (state.gradType === 'radial') {
@@ -1175,8 +1192,9 @@
       }
 
       grad.addColorStop(0, state.gradColor1);
-      grad.addColorStop(midStop, state.gradColor2);
-      grad.addColorStop(1, state.gradColor3);
+      grad.addColorStop(stop2, state.gradColor2);
+      grad.addColorStop(stop3, state.gradColor3);
+      grad.addColorStop(1, state.gradColor4);
 
       ctx.save();
       ctx.globalCompositeOperation = state.gradBlend;
@@ -1206,13 +1224,13 @@
       const sy = (cRect.top - vRect.top) + state.gradStart.y * cRect.height;
       const ex = (cRect.left - vRect.left) + state.gradEnd.x * cRect.width;
       const ey = (cRect.top - vRect.top) + state.gradEnd.y * cRect.height;
-      const t = state.gradMid / 100;
-      const mx = sx + (ex - sx) * t;
-      const my = sy + (ey - sy) * t;
+      const t2 = state.gradMid2 / 100;
+      const t3 = state.gradMid3 / 100;
 
       return {
         start: { x: sx, y: sy },
-        mid: { x: mx, y: my },
+        mid2: { x: sx + (ex - sx) * t2, y: sy + (ey - sy) * t2 },
+        mid3: { x: sx + (ex - sx) * t3, y: sy + (ey - sy) * t3 },
         end: { x: ex, y: ey }
       };
     }
@@ -1270,8 +1288,9 @@
 
       const handles = [
         { key: 'start', pos: pts.start, color: state.gradColor1, label: '1', radius: 13 },
-        { key: 'mid', pos: pts.mid, color: state.gradColor2, label: '2', radius: 11 },
-        { key: 'end', pos: pts.end, color: state.gradColor3, label: '3', radius: 13 }
+        { key: 'mid2', pos: pts.mid2, color: state.gradColor2, label: '2', radius: 11 },
+        { key: 'mid3', pos: pts.mid3, color: state.gradColor3, label: '3', radius: 11 },
+        { key: 'end', pos: pts.end, color: state.gradColor4, label: '4', radius: 13 }
       ];
 
       handles.forEach((h) => {
@@ -1324,12 +1343,14 @@
       const pts = getGradientHandlePositionsViewport();
       const hitRadius = 28;
 
-      const dMid = Math.hypot(vx - pts.mid.x, vy - pts.mid.y);
+      const dMid2 = Math.hypot(vx - pts.mid2.x, vy - pts.mid2.y);
+      const dMid3 = Math.hypot(vx - pts.mid3.x, vy - pts.mid3.y);
       const dStart = Math.hypot(vx - pts.start.x, vy - pts.start.y);
       const dEnd = Math.hypot(vx - pts.end.x, vy - pts.end.y);
 
       const candidates = [
-        { key: 'mid', dist: dMid },
+        { key: 'mid2', dist: dMid2 },
+        { key: 'mid3', dist: dMid3 },
         { key: 'start', dist: dStart },
         { key: 'end', dist: dEnd }
       ].filter((c) => c.dist <= hitRadius);
@@ -1345,17 +1366,22 @@
         state.gradStart = { x: norm.x, y: norm.y };
       } else if (viewportState.dragHandle === 'end') {
         state.gradEnd = { x: norm.x, y: norm.y };
-      } else if (viewportState.dragHandle === 'mid') {
+      } else if (viewportState.dragHandle === 'mid2' || viewportState.dragHandle === 'mid3') {
         const dx = state.gradEnd.x - state.gradStart.x;
         const dy = state.gradEnd.y - state.gradStart.y;
         const lenSq = dx * dx + dy * dy;
         if (lenSq > 0.00001) {
           const t = ((norm.x - state.gradStart.x) * dx + (norm.y - state.gradStart.y) * dy) / lenSq;
-          state.gradMid = Math.round(Math.min(95, Math.max(5, t * 100)));
-          document.getElementById('gradMid').value = state.gradMid;
-          document.getElementById('valGradMid').textContent = `${state.gradMid}%`;
-          document.getElementById('gradPreviewBar').style.background =
-            `linear-gradient(90deg, ${state.gradColor1} 0%, ${state.gradColor2} ${state.gradMid}%, ${state.gradColor3} 100%)`;
+          if (viewportState.dragHandle === 'mid2') {
+            state.gradMid2 = Math.round(Math.min(state.gradMid3 - 5, Math.max(5, t * 100)));
+            document.getElementById('gradMid2').value = state.gradMid2;
+            document.getElementById('valGradMid2').textContent = `${state.gradMid2}%`;
+          } else {
+            state.gradMid3 = Math.round(Math.min(95, Math.max(state.gradMid2 + 5, t * 100)));
+            document.getElementById('gradMid3').value = state.gradMid3;
+            document.getElementById('valGradMid3').textContent = `${state.gradMid3}%`;
+          }
+          document.getElementById('gradPreviewBar').style.background = gradBarCSS();
         }
       }
       scheduleRender();
@@ -1629,18 +1655,36 @@
             <span style="background:${p.c1}" class="w-2 h-3 block"></span>
             <span style="background:${p.c2}" class="w-2 h-3 block"></span>
             <span style="background:${p.c3}" class="w-2 h-3 block"></span>
+            <span style="background:${p.c4 || p.c3}" class="w-2 h-3 block"></span>
           </span>
           <span class="truncate max-w-[90px]">${p.name}</span>
         `;
         applyBtn.addEventListener('click', () => {
           state.gradColor1 = p.c1;
           state.gradColor2 = p.c2;
-          state.gradColor3 = p.c3;
-          if (typeof p.mid === 'number') state.gradMid = p.mid;
+          if (p.c4) {
+            state.gradColor3 = p.c3;
+            state.gradColor4 = p.c4;
+            if (typeof p.mid2 === 'number') state.gradMid2 = p.mid2;
+            if (typeof p.mid3 === 'number') state.gradMid3 = p.mid3;
+          } else {
+            // Legacy 3-color preset: old end color becomes color 4, color 3 is the blend
+            const mix = (a, b) => {
+              const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+              const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+              return '#' + pa.map((v, i) => Math.round((v + pb[i]) / 2).toString(16).padStart(2, '0')).join('');
+            };
+            state.gradColor3 = mix(p.c2, p.c3);
+            state.gradColor4 = p.c3;
+            if (typeof p.mid === 'number') {
+              state.gradMid2 = p.mid;
+              state.gradMid3 = Math.round(p.mid + (100 - p.mid) / 2);
+            }
+          }
           selectedGradPresetId = p.id;
           renderGradPresets();
           updateUIFromState();
-          showToast(`3色「${p.name}」を適用`);
+          showToast(`4色「${p.name}」を適用`);
         });
         chip.appendChild(applyBtn);
 
@@ -1706,7 +1750,7 @@
       });
       document.getElementById('cancelGradPresetBtn').addEventListener('click', () => gradModal.classList.add('hidden'));
       document.getElementById('confirmGradPresetBtn').addEventListener('click', () => {
-        const name = gradNameInput.value.trim() || `3色 ${loadSavedList(STORAGE_KEY_GRAD_PRESETS).length + 1}`;
+        const name = gradNameInput.value.trim() || `4色 ${loadSavedList(STORAGE_KEY_GRAD_PRESETS).length + 1}`;
         const list = loadSavedList(STORAGE_KEY_GRAD_PRESETS);
         const newId = 'gp_' + Date.now();
         list.push({
@@ -1715,13 +1759,15 @@
           c1: state.gradColor1,
           c2: state.gradColor2,
           c3: state.gradColor3,
-          mid: state.gradMid
+          c4: state.gradColor4,
+          mid2: state.gradMid2,
+          mid3: state.gradMid3
         });
         saveListToStorage(STORAGE_KEY_GRAD_PRESETS, list);
         selectedGradPresetId = newId;
         gradModal.classList.add('hidden');
         renderGradPresets();
-        showToast(`3色「${name}」を保存しました`);
+        showToast(`4色「${name}」を保存しました`);
       });
 
       document.getElementById('overwriteGradPresetBtn').addEventListener('click', () => {
@@ -1732,9 +1778,11 @@
           target.c1 = state.gradColor1;
           target.c2 = state.gradColor2;
           target.c3 = state.gradColor3;
-          target.mid = state.gradMid;
+          target.c4 = state.gradColor4;
+          target.mid2 = state.gradMid2;
+          target.mid3 = state.gradMid3;
           saveListToStorage(STORAGE_KEY_GRAD_PRESETS, list);
-          showToast(`3色「${target.name}」を上書きしました`);
+          showToast(`4色「${target.name}」を上書きしました`);
         }
       });
     }
@@ -1815,7 +1863,7 @@
         diffusion: { short: 'Difu-A', visibleKey: 'diffVisible', badgeColor: 'text-blue-300' },
         diffusion2: { short: 'Difu-B', visibleKey: 'diff2Visible', badgeColor: 'text-blue-300' },
         color: { short: '色調補正', visibleKey: 'colorVisible', badgeColor: 'text-blue-300' },
-        gradient: { short: '3色グラデ', visibleKey: 'gradVisible', badgeColor: 'text-blue-300' }
+        gradient: { short: '4色グラデ', visibleKey: 'gradVisible', badgeColor: 'text-blue-300' }
       };
 
       layerOrder.forEach((key, idx) => {
@@ -1962,7 +2010,7 @@
         blendSelect.value = state.diff2Blend;
       } else if (state.activeLayer === 'gradient') {
         panelGrad.classList.remove('hidden');
-        titleEl.textContent = '3色グラデーション';
+        titleEl.textContent = '4色グラデーション';
         badgeEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0';
         blendWrapper.classList.remove('hidden');
         blendSelect.innerHTML = `
@@ -2040,10 +2088,13 @@
       document.getElementById('hexGrad2').textContent = state.gradColor2.toUpperCase();
       document.getElementById('gradColor3').style.backgroundColor = state.gradColor3;
       document.getElementById('hexGrad3').textContent = state.gradColor3.toUpperCase();
-      document.getElementById('gradMid').value = state.gradMid;
-      document.getElementById('valGradMid').textContent = `${state.gradMid}%`;
-      document.getElementById('gradPreviewBar').style.background =
-        `linear-gradient(90deg, ${state.gradColor1} 0%, ${state.gradColor2} ${state.gradMid}%, ${state.gradColor3} 100%)`;
+      document.getElementById('gradColor4').style.backgroundColor = state.gradColor4;
+      document.getElementById('hexGrad4').textContent = state.gradColor4.toUpperCase();
+      document.getElementById('gradMid2').value = state.gradMid2;
+      document.getElementById('valGradMid2').textContent = `${state.gradMid2}%`;
+      document.getElementById('gradMid3').value = state.gradMid3;
+      document.getElementById('valGradMid3').textContent = `${state.gradMid3}%`;
+      document.getElementById('gradPreviewBar').style.background = gradBarCSS();
 
       const handleToggleBtn = document.getElementById('toggleGradHandlesBtn');
       if (state.showGradHandles) {
@@ -2128,13 +2179,18 @@
       // Gradient
       bindInput('gradOpacity', 'gradOpacity', true);
       bindInput('gradType', 'gradType', false);
-      bindInput('gradMid', 'gradMid', true);
+      bindInput('gradMid2', 'gradMid2', true);
+      bindInput('gradMid3', 'gradMid3', true);
 
       document.getElementById('reverseGradColorsBtn').addEventListener('click', () => {
-        const tmp = state.gradColor1;
-        state.gradColor1 = state.gradColor3;
-        state.gradColor3 = tmp;
-        state.gradMid = 100 - state.gradMid;
+        const c1 = state.gradColor1, c2 = state.gradColor2;
+        state.gradColor1 = state.gradColor4;
+        state.gradColor2 = state.gradColor3;
+        state.gradColor3 = c2;
+        state.gradColor4 = c1;
+        const m2 = state.gradMid2;
+        state.gradMid2 = 100 - state.gradMid3;
+        state.gradMid3 = 100 - m2;
         updateUIFromState();
       });
 
@@ -2146,7 +2202,8 @@
       document.getElementById('resetGradPointsBtn').addEventListener('click', () => {
         state.gradStart = { x: 0.5, y: 0.08 };
         state.gradEnd = { x: 0.5, y: 0.92 };
-        state.gradMid = 50;
+        state.gradMid2 = 33;
+        state.gradMid3 = 67;
         updateUIFromState();
       });
 
@@ -2197,6 +2254,10 @@
       setupExportControls();
       setupDiffCopyControls();
       setupColorPicker();
+    }
+
+    function gradBarCSS() {
+      return `linear-gradient(90deg, ${state.gradColor1} 0%, ${state.gradColor2} ${state.gradMid2}%, ${state.gradColor3} ${state.gradMid3}%, ${state.gradColor4} 100%)`;
     }
 
     function setupDiffCopyControls() {
@@ -2297,7 +2358,7 @@
       cpTargetKey = null;
     }
     function setupColorPicker() {
-      ['gradColor1', 'gradColor2', 'gradColor3'].forEach((id) => {
+      ['gradColor1', 'gradColor2', 'gradColor3', 'gradColor4'].forEach((id) => {
         document.getElementById(id).addEventListener('click', () => openColorPicker(id));
       });
       const svDrag = (e) => {
