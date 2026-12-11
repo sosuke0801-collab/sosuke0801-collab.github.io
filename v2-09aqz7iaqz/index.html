@@ -397,21 +397,21 @@
             <div id="gradPreviewBar" class="h-3 w-full rounded-lg border border-white/15 shadow-inner"></div>
 
             <div class="grid grid-cols-3 gap-2 pt-0.5">
-              <label class="flex flex-col items-center gap-1 bg-panelSub p-1.5 rounded-xl border border-borderSubtle cursor-pointer hover:border-blue-500/50 transition">
+              <div class="flex flex-col items-center gap-1 bg-panelSub p-1.5 rounded-xl border border-borderSubtle hover:border-blue-500/50 transition">
                 <span class="text-[10px] font-semibold text-gray-300">① 始点</span>
-                <input type="color" id="gradColor1" value="#ff9a76" class="w-full h-7 rounded-lg" />
+                <button type="button" id="gradColor1" class="w-full h-7 rounded-lg border border-white/15 shadow-inner" style="background:#ff9a76"></button>
                 <span id="hexGrad1" class="text-[10px] font-mono text-gray-400 uppercase">#FF9A76</span>
-              </label>
-              <label class="flex flex-col items-center gap-1 bg-panelSub p-1.5 rounded-xl border border-borderSubtle cursor-pointer hover:border-blue-500/50 transition">
+              </div>
+              <div class="flex flex-col items-center gap-1 bg-panelSub p-1.5 rounded-xl border border-borderSubtle hover:border-blue-500/50 transition">
                 <span class="text-[10px] font-semibold text-gray-300">② 中間</span>
-                <input type="color" id="gradColor2" value="#c084fc" class="w-full h-7 rounded-lg" />
+                <button type="button" id="gradColor2" class="w-full h-7 rounded-lg border border-white/15 shadow-inner" style="background:#c084fc"></button>
                 <span id="hexGrad2" class="text-[10px] font-mono text-gray-400 uppercase">#C084FC</span>
-              </label>
-              <label class="flex flex-col items-center gap-1 bg-panelSub p-1.5 rounded-xl border border-borderSubtle cursor-pointer hover:border-blue-500/50 transition">
+              </div>
+              <div class="flex flex-col items-center gap-1 bg-panelSub p-1.5 rounded-xl border border-borderSubtle hover:border-blue-500/50 transition">
                 <span class="text-[10px] font-semibold text-gray-300">③ 終点</span>
-                <input type="color" id="gradColor3" value="#1e293b" class="w-full h-7 rounded-lg" />
+                <button type="button" id="gradColor3" class="w-full h-7 rounded-lg border border-white/15 shadow-inner" style="background:#1e293b"></button>
                 <span id="hexGrad3" class="text-[10px] font-mono text-gray-400 uppercase">#1E293B</span>
-              </label>
+              </div>
             </div>
           </div>
 
@@ -2034,11 +2034,11 @@
       document.getElementById('gradOpacity').value = state.gradOpacity;
       document.getElementById('valGradOpacity').textContent = `${state.gradOpacity}%`;
       document.getElementById('gradType').value = state.gradType;
-      document.getElementById('gradColor1').value = state.gradColor1;
+      document.getElementById('gradColor1').style.backgroundColor = state.gradColor1;
       document.getElementById('hexGrad1').textContent = state.gradColor1.toUpperCase();
-      document.getElementById('gradColor2').value = state.gradColor2;
+      document.getElementById('gradColor2').style.backgroundColor = state.gradColor2;
       document.getElementById('hexGrad2').textContent = state.gradColor2.toUpperCase();
-      document.getElementById('gradColor3').value = state.gradColor3;
+      document.getElementById('gradColor3').style.backgroundColor = state.gradColor3;
       document.getElementById('hexGrad3').textContent = state.gradColor3.toUpperCase();
       document.getElementById('gradMid').value = state.gradMid;
       document.getElementById('valGradMid').textContent = `${state.gradMid}%`;
@@ -2128,9 +2128,6 @@
       // Gradient
       bindInput('gradOpacity', 'gradOpacity', true);
       bindInput('gradType', 'gradType', false);
-      bindInput('gradColor1', 'gradColor1', false);
-      bindInput('gradColor2', 'gradColor2', false);
-      bindInput('gradColor3', 'gradColor3', false);
       bindInput('gradMid', 'gradMid', true);
 
       document.getElementById('reverseGradColorsBtn').addEventListener('click', () => {
@@ -2217,7 +2214,7 @@
     }
 
     // ================= Photoshop-style Color Picker =================
-    let cpTargetEl = null;
+    let cpTargetKey = null;
     let cpOriginalHex = '#ffffff';
     let cpHSV = { h: 0, s: 0, v: 100 };
 
@@ -2275,14 +2272,15 @@
         document.getElementById('cpG').value = Math.round(g);
         document.getElementById('cpBl').value = Math.round(b);
       }
-      if (cpTargetEl) {
-        cpTargetEl.value = hex;
-        cpTargetEl.dispatchEvent(new Event('input', { bubbles: true }));
+      if (cpTargetKey) {
+        state[cpTargetKey] = hex;
+        updateUIFromState();
+        scheduleRender();
       }
     }
-    function openColorPicker(inputEl) {
-      cpTargetEl = inputEl;
-      cpOriginalHex = inputEl.value || '#ffffff';
+    function openColorPicker(key) {
+      cpTargetKey = key;
+      cpOriginalHex = state[key] || '#ffffff';
       const rgb = cpHexToRgb(cpOriginalHex) || { r: 255, g: 255, b: 255 };
       cpHSV = cpRgbToHsv(rgb.r, rgb.g, rgb.b);
       document.getElementById('cpCur').style.backgroundColor = cpOriginalHex;
@@ -2290,17 +2288,17 @@
       cpRender();
     }
     function closeColorPicker(restore) {
-      if (restore && cpTargetEl) {
-        cpTargetEl.value = cpOriginalHex;
-        cpTargetEl.dispatchEvent(new Event('input', { bubbles: true }));
+      if (restore && cpTargetKey) {
+        state[cpTargetKey] = cpOriginalHex;
+        updateUIFromState();
+        scheduleRender();
       }
       document.getElementById('cpModal').classList.add('hidden');
-      cpTargetEl = null;
+      cpTargetKey = null;
     }
     function setupColorPicker() {
       ['gradColor1', 'gradColor2', 'gradColor3'].forEach((id) => {
-        const el = document.getElementById(id);
-        el.addEventListener('click', (e) => { e.preventDefault(); openColorPicker(el); });
+        document.getElementById(id).addEventListener('click', () => openColorPicker(id));
       });
       const svDrag = (e) => {
         const rect = document.getElementById('cpSV').getBoundingClientRect();
