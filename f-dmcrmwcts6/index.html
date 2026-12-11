@@ -59,8 +59,9 @@
     }
     input[type="range"]::-webkit-slider-runnable-track {
       height: 6px;
-      background: #262b38;
+      background: var(--track-bg, #262b38);
       border-radius: 999px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
@@ -81,8 +82,9 @@
     }
     input[type="range"]::-moz-range-track {
       height: 6px;
-      background: #262b38;
+      background: var(--track-bg, #262b38);
       border-radius: 999px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
     }
     input[type="range"]::-moz-range-thumb {
       width: 20px;
@@ -132,6 +134,11 @@
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;
     }
 
+    /* Layer name must stay readable on the dark panel */
+    #activeLayerTitle { color: #f8fafc !important; }
+    #activeLayerBadge { color: #bfdbfe !important; }
+    select { color: #e5e7eb; }
+
     /* Thin custom scrollbar */
     ::-webkit-scrollbar {
       width: 4px;
@@ -157,10 +164,10 @@
   <div id="upperWorkspace" class="flex-1 min-h-0 flex flex-col-reverse sm:flex-row overflow-hidden">
 
     <!-- LEFT SIDEBAR: Active Layer Properties & User Presets -->
-    <aside id="toolSidebar" class="w-full sm:w-[305px] md:w-[325px] lg:w-[345px] h-[44%] sm:h-full bg-panel border-t sm:border-t-0 sm:border-r border-borderSubtle flex flex-col shrink-0 z-20 select-none">
+    <aside id="toolSidebar" class="w-full sm:w-[305px] md:w-[325px] lg:w-[345px] h-[34%] sm:h-full bg-panel border-t sm:border-t-0 sm:border-r border-borderSubtle flex flex-col shrink-0 z-20 select-none">
 
       <!-- Top Row inside Sidebar: App Title + Full User Presets -->
-      <div class="px-3 pt-2.5 pb-2 border-b border-borderSubtle/80 bg-panelSub/70 space-y-1.5 shrink-0">
+      <div id="presetTopArea" class="px-3 pt-2.5 pb-2 border-b border-borderSubtle/80 bg-panelSub/70 space-y-1.5 shrink-0">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
             <div class="w-5 h-5 rounded-md bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shrink-0">
@@ -172,7 +179,7 @@
           </div>
 
           <div class="flex items-center gap-1 shrink-0">
-            <button id="overwritePresetBtn" type="button" class="hidden text-[11px] px-2 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-semibold border border-emerald-500/35 transition active:scale-95">
+            <button id="overwritePresetBtn" type="button" class="hidden text-[11px] px-2 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 font-semibold border border-blue-500/35 transition active:scale-95">
               上書き
             </button>
             <button id="savePresetOpenBtn" type="button" class="text-[11px] px-2 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 font-semibold border border-blue-500/30 transition active:scale-95">
@@ -193,13 +200,13 @@
       <!-- Active Layer Header Bar -->
       <div class="px-3 py-2 bg-[#1c202a] border-b border-borderSubtle flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
-          <span id="activeLayerBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">L1</span>
-          <h2 id="activeLayerTitle" class="text-xs sm:text-sm font-bold text-white truncate">ディフュージョン</h2>
+          <span id="activeLayerBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0">L1</span>
+          <h2 id="activeLayerTitle" class="text-sm sm:text-[15px] font-bold text-white truncate">ディフュージョン</h2>
         </div>
 
         <!-- Blend Mode Selector -->
         <div id="activeBlendWrapper" class="shrink-0">
-          <select id="activeBlendSelect" class="bg-[#101319] text-xs text-gray-200 border border-borderSubtle rounded-lg px-2 py-1 focus:outline-none focus:border-blue-500">
+          <select id="activeBlendSelect" style="color:#e5e7eb;background-color:#101319" class="bg-[#101319] text-xs text-gray-200 border border-borderSubtle rounded-lg px-2 py-1 focus:outline-none focus:border-blue-500">
             <option value="screen">スクリーン</option>
             <option value="lighter">覆い焼き(リニア)</option>
             <option value="soft-light">ソフトライト</option>
@@ -209,7 +216,7 @@
       </div>
 
       <!-- Active Layer Parameter Controls -->
-      <div class="flex-1 overflow-y-auto px-3.5 py-3 space-y-3">
+      <div id="panelScrollArea" class="flex-1 overflow-y-auto px-3.5 py-3 space-y-3">
 
         <!-- =============================================================== -->
         <!-- PANEL 1: Diffusion (ハイライト抽出ディフュージョン)             -->
@@ -229,7 +236,7 @@
             </button>
           </div>
 
-          <div class="p-2.5 rounded-xl bg-panelSub border border-borderSubtle/80 space-y-2.5">
+          <div class="space-y-2.5 pt-2.5 border-t border-borderSubtle/70">
             <div>
               <div class="flex justify-between text-xs mb-0.5">
                 <span class="text-gray-400">明るさ / しきい値</span>
@@ -255,7 +262,7 @@
             <input type="range" id="diffBlur" min="0" max="160" value="32" />
           </div>
 
-          <div class="p-2.5 rounded-xl bg-panelSub border border-borderSubtle/80 space-y-2.5">
+          <div class="space-y-2.5 pt-2.5 border-t border-borderSubtle/70">
             <div>
               <div class="flex justify-between text-xs mb-0.5">
                 <span class="text-gray-400">光の彩度</span>
@@ -275,18 +282,77 @@
         </div>
 
         <!-- =============================================================== -->
+        <!-- PANEL 1b: Diffusion No.2 (ダブル掛け用・初期は非表示)            -->
+        <!-- =============================================================== -->
+        <div id="panelDiffusion2" class="hidden space-y-3">
+          <div>
+            <div class="flex justify-between text-xs mb-0.5">
+              <span class="text-gray-400">不透明度</span>
+              <span id="valDiff2Opacity" class="font-mono text-gray-200">55%</span>
+            </div>
+            <input type="range" id="diff2Opacity" min="0" max="100" value="55" />
+          </div>
+
+          <div class="space-y-2.5 pt-2.5 border-t border-borderSubtle/70">
+            <div>
+              <div class="flex justify-between text-xs mb-0.5">
+                <span class="text-gray-400">明るさ / しきい値</span>
+                <span id="valDiff2Brightness" class="font-mono text-gray-200">-35</span>
+              </div>
+              <input type="range" id="diff2Brightness" min="-100" max="100" value="-35" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-0.5">
+                <span class="text-gray-400">コントラスト</span>
+                <span id="valDiff2Contrast" class="font-mono text-gray-200">+140</span>
+              </div>
+              <input type="range" id="diff2Contrast" min="-100" max="200" value="140" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-0.5">
+              <span class="text-gray-400">ぼかし半径</span>
+              <span id="valDiff2Blur" class="font-mono text-gray-200">90px</span>
+            </div>
+            <input type="range" id="diff2Blur" min="0" max="160" value="90" />
+          </div>
+
+          <div class="space-y-2.5 pt-2.5 border-t border-borderSubtle/70">
+            <div>
+              <div class="flex justify-between text-xs mb-0.5">
+                <span class="text-gray-400">光の彩度</span>
+                <span id="valDiff2Saturation" class="font-mono text-gray-200">0</span>
+              </div>
+              <input type="range" id="diff2Saturation" min="-100" max="100" value="0" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-0.5">
+                <span class="text-gray-400">光の色相</span>
+                <span id="valDiff2Hue" class="font-mono text-gray-200">0°</span>
+              </div>
+              <input type="range" id="diff2Hue" min="-180" max="180" value="0" />
+            </div>
+          </div>
+
+          <p class="text-[11px] text-gray-500 leading-relaxed">2枚目のディフュージョン。普段は下部タブの目を閉じておいて、ぼかしを変えてダブル掛けしたい時だけ開く用。</p>
+        </div>
+
+        <!-- =============================================================== -->
         <!-- PANEL 3: 3-Color Gradient (Direct On-Canvas Handle Dragging)    -->
         <!-- =============================================================== -->
         <div id="panelGradient" class="hidden space-y-3">
           <!-- Dedicated 3-Color Gradient Presets -->
-          <div class="p-2 rounded-xl bg-panelSub border border-borderSubtle/80 space-y-1.5">
+          <div class="space-y-1.5 pb-1">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-semibold text-gray-300">3色プリセット</span>
               <div class="flex items-center gap-1">
-                <button id="overwriteGradPresetBtn" type="button" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 font-semibold border border-emerald-500/35 transition active:scale-95">
+                <button id="overwriteGradPresetBtn" type="button" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 font-semibold border border-blue-500/35 transition active:scale-95">
                   上書き
                 </button>
-                <button id="saveGradPresetOpenBtn" type="button" class="text-[10px] px-2 py-0.5 rounded bg-purple-600/25 hover:bg-purple-600/35 text-purple-300 font-semibold border border-purple-500/35 transition active:scale-95">
+                <button id="saveGradPresetOpenBtn" type="button" class="text-[10px] px-2 py-0.5 rounded bg-blue-600/25 hover:bg-blue-600/35 text-blue-300 font-semibold border border-blue-500/35 transition active:scale-95">
                   + 色保存
                 </button>
               </div>
@@ -307,7 +373,7 @@
             </div>
 
             <div class="shrink-0 pt-3">
-              <select id="gradType" class="bg-panelSub text-xs text-gray-200 border border-borderSubtle rounded-xl px-2.5 py-2 focus:outline-none focus:border-blue-500">
+              <select id="gradType" style="color:#e5e7eb;background-color:#11141b" class="bg-panelSub text-xs text-gray-200 border border-borderSubtle rounded-xl px-2.5 py-2 focus:outline-none focus:border-blue-500">
                 <option value="linear">線形グラデ</option>
                 <option value="radial">放射状</option>
               </select>
@@ -445,6 +511,12 @@
         </div>
       </div>
 
+      <!-- Empty State (no sample image on purpose) -->
+      <div id="emptyState" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-center p-6 pointer-events-none">
+        <p class="text-sm font-bold text-gray-300">まだ画像がありません</p>
+        <p class="text-xs text-gray-500">下の「開く」から仕上げたい画像を選んでください</p>
+      </div>
+
       <!-- Interactive Canvas Viewport -->
       <div id="canvasViewport" class="relative w-full h-full flex items-center justify-center overflow-hidden touch-none cursor-grab active:cursor-grabbing">
         <div id="canvasTransformWrapper" class="relative flex items-center justify-center will-change-transform origin-center">
@@ -478,14 +550,14 @@
   <!-- BOTTOM DOCK BAR (Bottom Leg of L - Easy Left-Thumb Reach)             -->
   <!-- ===================================================================== -->
   <footer id="bottomDock" class="w-full bg-[#13161e] border-t border-borderSubtle px-2 py-2 sm:px-3 sm:py-2 z-30 shrink-0 select-none">
-    <div class="flex items-center justify-between gap-2 overflow-x-auto">
+    <div id="bottomDockInner" class="flex items-center justify-between gap-2 overflow-x-auto">
 
-      <!-- Left Group: Layer Switcher Tabs (L1 -> L2 -> L3) -->
+      <!-- Left Group: Layer Tabs (most frequent — left thumb) -->
       <div id="layerTabsContainer" class="flex items-center gap-1.5 shrink-0">
         <!-- Populated dynamically -->
       </div>
 
-      <!-- Right Group: File Open / Compare / Flip L-Shape / Export PNG -->
+      <!-- Right Group: Open / Compare / Flip / Export (export last, pressed once) -->
       <div class="flex items-center gap-1.5 shrink-0">
         <label for="fileInput" role="button" tabindex="0" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-panel hover:bg-panelHover border border-borderSubtle text-xs font-medium text-gray-200 transition active:scale-95 shrink-0">
           <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -495,20 +567,19 @@
         </label>
 
         <button id="compareBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-panel hover:bg-panelHover border border-borderSubtle text-xs font-medium text-gray-200 transition active:scale-95 shrink-0">
-          <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
           </svg>
           <span>比較</span>
         </button>
 
-        <button id="flipLayoutBtn" type="button" title="左右反転" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-panel hover:bg-panelHover border border-borderSubtle text-xs font-medium text-gray-300 transition active:scale-95 shrink-0">
+        <button id="flipLayoutBtn" type="button" title="左右反転" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-panel hover:bg-panelHover border border-borderSubtle text-xs font-medium text-gray-300 transition active:scale-95 shrink-0">
           <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h18M16.5 3L21 7.5m0 0L16.5 12M21 7.5H3" />
           </svg>
           <span>反転</span>
         </button>
 
-        <!-- Export PNG (Auto Timestamp + Optional Prefix Edit) -->
         <div class="inline-flex items-center rounded-xl bg-blue-600 shadow-lg shadow-blue-600/25 overflow-hidden shrink-0">
           <button id="exportBtn" type="button" class="inline-flex items-center gap-1.5 pl-3 pr-2.5 py-2 hover:bg-blue-500 text-xs font-bold text-white transition active:scale-95">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -543,10 +614,10 @@
   <div id="gradPresetModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-panel border border-borderSubtle rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3">
       <h3 class="text-sm font-bold text-white">3色グラデーション保存</h3>
-      <input id="gradPresetNameInput" type="text" maxlength="24" placeholder="カラーセット名" class="w-full px-3 py-2 rounded-xl bg-[#0f1116] border border-borderSubtle text-sm text-white focus:outline-none focus:border-purple-500" />
+      <input id="gradPresetNameInput" type="text" maxlength="24" placeholder="カラーセット名" class="w-full px-3 py-2 rounded-xl bg-[#0f1116] border border-borderSubtle text-sm text-white focus:outline-none focus:border-blue-500" />
       <div class="flex justify-end gap-2 pt-1">
         <button id="cancelGradPresetBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs text-gray-300 hover:bg-white/5">キャンセル</button>
-        <button id="confirmGradPresetBtn" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white">保存</button>
+        <button id="confirmGradPresetBtn" type="button" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white">保存</button>
       </div>
     </div>
   </div>
@@ -594,6 +665,16 @@
       diffSaturation: 0,
       diffHue: 0,
 
+      // Layer 2: Highlight Diffusion No.2 (double application, hidden by default)
+      diff2Visible: false,
+      diff2Blend: 'screen',
+      diff2Opacity: 55,
+      diff2Brightness: -35,
+      diff2Contrast: 140,
+      diff2Blur: 90,
+      diff2Saturation: 0,
+      diff2Hue: 0,
+
       // Layer: Global Color Adjustment (Neutral 0 defaults)
       colorVisible: true,
       colorOpacity: 100,
@@ -624,6 +705,7 @@
     let state = cloneState(DEFAULT_STATE);
     let isComparing = false;
     let isPreviewingMask = false;
+    let hasImage = false;
     let currentFileName = 'illust.png';
     let customExportPrefix = '';
     let selectedFullPresetId = null;
@@ -812,6 +894,9 @@
 
     // --- Source Canvas Management & Responsive Fitting ---
     function setSourceFromCanvas(srcCanvas, fileName) {
+      hasImage = true;
+      const emptyEl = document.getElementById('emptyState');
+      if (emptyEl) emptyEl.classList.add('hidden');
       currentFileName = fileName || 'illust.png';
       fullSourceCanvas.width = srcCanvas.width;
       fullSourceCanvas.height = srcCanvas.height;
@@ -832,7 +917,7 @@
 
       const resBadge = document.getElementById('resolutionBadge');
       const nameBadge = document.getElementById('baseFileName');
-      if (resBadge) resBadge.textContent = `${srcCanvas.width}×${srcCanvas.height}`;
+      if (resBadge) { resBadge.style.display = ''; resBadge.textContent = `${srcCanvas.width}×${srcCanvas.height}`; }
       if (nameBadge) nameBadge.textContent = currentFileName;
 
       fitCanvasToViewport();
@@ -870,6 +955,12 @@
       const w = srcCanvas.width;
       const h = srcCanvas.height;
       if (!w || !h) return;
+      if (!hasImage) {
+        destCanvas.width = w;
+        destCanvas.height = h;
+        destCanvas.getContext('2d').clearRect(0, 0, w, h);
+        return;
+      }
 
       destCanvas.width = w;
       destCanvas.height = h;
@@ -929,7 +1020,34 @@
         return;
       }
 
-      // 2. L2 & L3: Swappable Color Adjustment & 3-Color Gradient
+      // 1b. Diffusion No.2 (double application from the same source highlights)
+      if (state.diff2Visible && state.diff2Opacity > 0 && !isPreviewingMask) {
+        const t2 = document.createElement('canvas');
+        t2.width = w; t2.height = h;
+        const t2Ctx = t2.getContext('2d');
+        const b2 = Math.max(0, 100 + state.diff2Brightness);
+        const c2 = Math.max(0, 100 + state.diff2Contrast * 1.5);
+        t2Ctx.filter = `brightness(${b2}%) contrast(${c2}%)`;
+        t2Ctx.drawImage(srcCanvas, 0, 0, w, h);
+        t2Ctx.filter = 'none';
+
+        const g2 = document.createElement('canvas');
+        g2.width = w; g2.height = h;
+        const g2Ctx = g2.getContext('2d');
+        const blur2 = Math.max(0, state.diff2Blur * scaleFactor);
+        const sat2 = Math.max(0, 100 + state.diff2Saturation);
+        g2Ctx.filter = `blur(${blur2.toFixed(1)}px) saturate(${sat2}%) hue-rotate(${state.diff2Hue}deg)`;
+        g2Ctx.drawImage(t2, 0, 0, w, h);
+        g2Ctx.filter = 'none';
+
+        ctx.save();
+        ctx.globalCompositeOperation = state.diff2Blend;
+        ctx.globalAlpha = state.diff2Opacity / 100;
+        ctx.drawImage(g2, 0, 0, w, h);
+        ctx.restore();
+      }
+
+      // 2. Upper layers: Swappable Color Adjustment & 3-Color Gradient
       state.upperOrder.forEach((layerKey) => {
         if (layerKey === 'color') {
           applyColorLayer(ctx, w, h);
@@ -1444,7 +1562,7 @@
         const chip = document.createElement('div');
         chip.className = `inline-flex items-center rounded-lg border text-[11px] shrink-0 transition ${
           isSel
-            ? 'bg-purple-600/30 border-purple-500 text-white font-semibold'
+            ? 'bg-blue-600/30 border-blue-500 text-white font-semibold'
             : 'bg-[#171a22] border-borderSubtle text-gray-300 hover:bg-panelHover'
         }`;
 
@@ -1600,6 +1718,7 @@
       });
 
       document.getElementById('exportBtn').addEventListener('click', () => {
+        if (!hasImage) { showToast('先に画像を開いてください'); return; }
         if (!fullSourceCanvas.width || !fullSourceCanvas.height) return;
 
         const wasComparing = isComparing;
@@ -1636,11 +1755,12 @@
       if (!container) return;
       container.innerHTML = '';
 
-      const layerOrder = ['diffusion', ...state.upperOrder];
+      const layerOrder = ['diffusion', 'diffusion2', ...state.upperOrder];
       const layerMeta = {
-        diffusion: { short: 'ディフュージョン', visibleKey: 'diffVisible', badgeColor: 'text-amber-300' },
-        color: { short: '色調補正', visibleKey: 'colorVisible', badgeColor: 'text-emerald-300' },
-        gradient: { short: '3色グラデ', visibleKey: 'gradVisible', badgeColor: 'text-purple-300' }
+        diffusion: { short: 'ディフュージョン', visibleKey: 'diffVisible', badgeColor: 'text-blue-300' },
+        diffusion2: { short: 'ディフュージョン2', visibleKey: 'diff2Visible', badgeColor: 'text-blue-300' },
+        color: { short: '色調補正', visibleKey: 'colorVisible', badgeColor: 'text-blue-300' },
+        gradient: { short: '3色グラデ', visibleKey: 'gradVisible', badgeColor: 'text-blue-300' }
       };
 
       layerOrder.forEach((key, idx) => {
@@ -1674,23 +1794,23 @@
         const selectBtn = document.createElement('button');
         selectBtn.type = 'button';
         selectBtn.className = 'pr-2 py-2 inline-flex items-center gap-1 text-xs font-semibold';
-        selectBtn.innerHTML = `<span class="text-[10px] font-mono ${meta.badgeColor}">${levelNum}</span><span>${meta.short}</span>`;
+        selectBtn.innerHTML = `<span class="text-[10px] font-mono ${meta.badgeColor}">${levelNum}</span><span style="color:#f3f4f6">${meta.short}</span>`;
         selectBtn.addEventListener('click', () => {
           state.activeLayer = key;
-          if (key !== 'diffusion' && isPreviewingMask) {
+          if (key !== 'diffusion' && key !== 'diffusion2' && isPreviewingMask) {
             isPreviewingMask = false;
           }
           updateUIFromState();
         });
         tabGroup.appendChild(selectBtn);
 
-        // Swap Order Button for L2 & L3
-        if (key !== 'diffusion') {
+        // Swap Order Button for the two upper layers only
+        if (key === 'color' || key === 'gradient') {
           const swapBtn = document.createElement('button');
           swapBtn.type = 'button';
           swapBtn.title = 'L2 / L3 順序入替';
           swapBtn.className = 'pr-2 pl-1 py-2 text-[11px] text-gray-400 hover:text-white border-l border-white/10 transition';
-          swapBtn.textContent = idx === 1 ? '↑' : '↓';
+          swapBtn.textContent = state.upperOrder[0] === key ? '↑' : '↓';
           swapBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             state.upperOrder = [state.upperOrder[1], state.upperOrder[0]];
@@ -1702,6 +1822,27 @@
 
         container.appendChild(tabGroup);
       });
+    }
+
+    // --- Range Fill (glassy 2-layer fill, bipolar sliders fill from center) ---
+    function updateRangeFill(el) {
+      if (!el || el.type !== 'range') return;
+      const min = Number(el.min), max = Number(el.max), val = Number(el.value);
+      if (max <= min) return;
+      const pct = ((val - min) / (max - min)) * 100;
+      const gloss = 'linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.20) 100%)';
+      let bg;
+      if (min < 0) {
+        const c = 50;
+        const a = Math.min(c, pct), b = Math.max(c, pct);
+        bg = gloss + ', linear-gradient(90deg, transparent 0% ' + a + '%, rgba(37,99,235,0.80) ' + a + '%, rgba(96,165,250,0.95) ' + b + '%, transparent ' + b + '%), #262b38';
+      } else {
+        bg = gloss + ', linear-gradient(90deg, rgba(37,99,235,0.85) 0%, rgba(96,165,250,0.95) ' + pct + '%, #262b38 ' + pct + '%)';
+      }
+      el.style.setProperty('--track-bg', bg);
+    }
+    function updateAllRangeFills() {
+      document.querySelectorAll('input[type="range"]').forEach(updateRangeFill);
     }
 
     // --- UI Synchronization ---
@@ -1720,6 +1861,10 @@
         toolSidebar.classList.add('sm:border-r');
       }
 
+      const dockInner = document.getElementById('bottomDockInner');
+      if (dockInner) dockInner.classList.toggle('flex-row-reverse', state.isRightHanded);
+
+      const panelDiff2 = document.getElementById('panelDiffusion2');
       const panelDiff = document.getElementById('panelDiffusion');
       const panelGrad = document.getElementById('panelGradient');
       const panelColor = document.getElementById('panelColor');
@@ -1729,16 +1874,17 @@
       const blendSelect = document.getElementById('activeBlendSelect');
 
       panelDiff.classList.add('hidden');
+      panelDiff2.classList.add('hidden');
       panelGrad.classList.add('hidden');
       panelColor.classList.add('hidden');
 
-      const layerIndex = ['diffusion', ...state.upperOrder].indexOf(state.activeLayer);
+      const layerIndex = ['diffusion', 'diffusion2', ...state.upperOrder].indexOf(state.activeLayer);
       badgeEl.textContent = `L${layerIndex + 1}`;
 
       if (state.activeLayer === 'diffusion') {
         panelDiff.classList.remove('hidden');
         titleEl.textContent = 'ディフュージョン';
-        badgeEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0';
+        badgeEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0';
         blendWrapper.classList.remove('hidden');
         blendSelect.innerHTML = `
           <option value="screen">スクリーン</option>
@@ -1747,10 +1893,22 @@
           <option value="overlay">オーバーレイ</option>
         `;
         blendSelect.value = state.diffBlend;
+      } else if (state.activeLayer === 'diffusion2') {
+        panelDiff2.classList.remove('hidden');
+        titleEl.textContent = 'ディフュージョン 2';
+        badgeEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0';
+        blendWrapper.classList.remove('hidden');
+        blendSelect.innerHTML = `
+          <option value="screen">スクリーン</option>
+          <option value="lighter">覆い焼き(リニア)</option>
+          <option value="soft-light">ソフトライト</option>
+          <option value="overlay">オーバーレイ</option>
+        `;
+        blendSelect.value = state.diff2Blend;
       } else if (state.activeLayer === 'gradient') {
         panelGrad.classList.remove('hidden');
         titleEl.textContent = '3色グラデーション';
-        badgeEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 shrink-0';
+        badgeEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0';
         blendWrapper.classList.remove('hidden');
         blendSelect.innerHTML = `
           <option value="overlay">オーバーレイ</option>
@@ -1764,7 +1922,7 @@
       } else {
         panelColor.classList.remove('hidden');
         titleEl.textContent = '全体の色調補正';
-        badgeEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0';
+        badgeEl.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0';
         blendWrapper.classList.add('hidden');
       }
 
@@ -1782,9 +1940,23 @@
       document.getElementById('diffHue').value = state.diffHue;
       document.getElementById('valDiffHue').textContent = `${state.diffHue}°`;
 
+      // Diffusion No.2 Inputs
+      document.getElementById('diff2Opacity').value = state.diff2Opacity;
+      document.getElementById('valDiff2Opacity').textContent = `${state.diff2Opacity}%`;
+      document.getElementById('diff2Brightness').value = state.diff2Brightness;
+      document.getElementById('valDiff2Brightness').textContent = state.diff2Brightness > 0 ? `+${state.diff2Brightness}` : state.diff2Brightness;
+      document.getElementById('diff2Contrast').value = state.diff2Contrast;
+      document.getElementById('valDiff2Contrast').textContent = state.diff2Contrast > 0 ? `+${state.diff2Contrast}` : state.diff2Contrast;
+      document.getElementById('diff2Blur').value = state.diff2Blur;
+      document.getElementById('valDiff2Blur').textContent = `${state.diff2Blur}px`;
+      document.getElementById('diff2Saturation').value = state.diff2Saturation;
+      document.getElementById('valDiff2Saturation').textContent = state.diff2Saturation > 0 ? `+${state.diff2Saturation}` : state.diff2Saturation;
+      document.getElementById('diff2Hue').value = state.diff2Hue;
+      document.getElementById('valDiff2Hue').textContent = `${state.diff2Hue}°`;
+
       const maskBtn = document.getElementById('previewMaskBtn');
       if (isPreviewingMask) {
-        maskBtn.className = 'shrink-0 mt-3 px-2.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/25 text-amber-300 border border-amber-500/50 transition active:scale-95';
+        maskBtn.className = 'shrink-0 mt-3 px-2.5 py-2 rounded-xl text-xs font-semibold bg-blue-500/25 text-blue-300 border border-blue-500/50 transition active:scale-95';
       } else {
         maskBtn.className = 'shrink-0 mt-3 px-2.5 py-2 rounded-xl text-xs font-medium bg-panelSub hover:bg-white/5 text-gray-300 border border-borderSubtle transition active:scale-95';
       }
@@ -1838,6 +2010,7 @@
       }
 
       renderBottomLayerTabs();
+      updateAllRangeFills();
       fitCanvasToViewport();
       scheduleRender();
     }
@@ -1856,6 +2029,8 @@
       document.getElementById('activeBlendSelect').addEventListener('change', (e) => {
         if (state.activeLayer === 'diffusion') {
           state.diffBlend = e.target.value;
+        } else if (state.activeLayer === 'diffusion2') {
+          state.diff2Blend = e.target.value;
         } else if (state.activeLayer === 'gradient') {
           state.gradBlend = e.target.value;
         }
@@ -1869,6 +2044,14 @@
       bindInput('diffBlur', 'diffBlur', true);
       bindInput('diffSaturation', 'diffSaturation', true);
       bindInput('diffHue', 'diffHue', true);
+
+      // Diffusion No.2
+      bindInput('diff2Opacity', 'diff2Opacity', true);
+      bindInput('diff2Brightness', 'diff2Brightness', true);
+      bindInput('diff2Contrast', 'diff2Contrast', true);
+      bindInput('diff2Blur', 'diff2Blur', true);
+      bindInput('diff2Saturation', 'diff2Saturation', true);
+      bindInput('diff2Hue', 'diff2Hue', true);
 
       document.getElementById('previewMaskBtn').addEventListener('click', () => {
         isPreviewingMask = !isPreviewingMask;
@@ -1958,6 +2141,18 @@
       setupExportControls();
     }
 
+    function initEmptyState() {
+      previewSourceCanvas.width = 960;
+      previewSourceCanvas.height = 1200;
+      previewSourceCanvas.getContext('2d').clearRect(0, 0, 960, 1200);
+      const resBadge = document.getElementById('resolutionBadge');
+      if (resBadge) resBadge.style.display = 'none';
+      const nameBadge = document.getElementById('baseFileName');
+      if (nameBadge) nameBadge.textContent = '未選択';
+      fitCanvasToViewport();
+      scheduleRender();
+    }
+
     // --- Boot ---
     window.addEventListener('resize', () => {
       fitCanvasToViewport();
@@ -1967,7 +2162,7 @@
       bindControls();
       renderPresets();
       renderGradPresets();
-      setSourceFromCanvas(createSampleIllustration(), 'sample.png');
+      initEmptyState();
       updateUIFromState();
     });
   </script>
