@@ -2154,8 +2154,9 @@
         const snap = {
           opacity: state.diffOpacity,
           blend: state.diffBlend,
-          threshold: state.diffThreshold,
-          radius: state.diffRadius,
+          brightness: state.diffBrightness,
+          contrast: state.diffContrast,
+          blur: state.diffBlur,
           hue: state.diffHue,
           saturation: state.diffSaturation
         };
@@ -2168,8 +2169,9 @@
         if (!snap) { showToast('先にディフュージョン側でコピーしてください'); return; }
         state.diff2Opacity = snap.opacity;
         state.diff2Blend = snap.blend;
-        state.diff2Threshold = snap.threshold;
-        state.diff2Radius = snap.radius;
+        state.diff2Brightness = snap.brightness;
+        state.diff2Contrast = snap.contrast;
+        state.diff2Blur = snap.blur;
         state.diff2Hue = snap.hue;
         state.diff2Saturation = snap.saturation;
         updateUIFromState();
