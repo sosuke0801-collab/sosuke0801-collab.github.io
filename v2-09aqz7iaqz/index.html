@@ -775,7 +775,7 @@
 
     let state = cloneState(DEFAULT_STATE);
     let isComparing = false;
-    let isPreviewingMask = false;
+    let maskPreviewLayer = null; // 'diffusion' | 'diffusion2' | null
     let hasImage = false;
     let currentFileName = 'illust.png';
     let customExportPrefix = '';
@@ -1046,8 +1046,46 @@
 
       if (isComparing) return;
 
+      // Extraction mask preview: shows only the selected diffusion layer's
+      // extracted highlights (Difu-A and Difu-B are independent).
+      if (maskPreviewLayer) {
+        const is2 = maskPreviewLayer === 'diffusion2';
+        const mBrightness = is2 ? state.diff2Brightness : state.diffBrightness;
+        const mContrast = is2 ? state.diff2Contrast : state.diffContrast;
+        const mBlur = is2 ? state.diff2Blur : state.diffBlur;
+        const mSaturation = is2 ? state.diff2Saturation : state.diffSaturation;
+        const mHue = is2 ? state.diff2Hue : state.diffHue;
+
+        const mThreshold = document.createElement('canvas');
+        mThreshold.width = w;
+        mThreshold.height = h;
+        const mtCtx = mThreshold.getContext('2d');
+        const mbPct = Math.max(0, 100 + mBrightness);
+        const mcPct = Math.max(0, 100 + mContrast * 1.5);
+        mtCtx.filter = `brightness(${mbPct}%) contrast(${mcPct}%)`;
+        mtCtx.drawImage(srcCanvas, 0, 0, w, h);
+        mtCtx.filter = 'none';
+
+        const mGlow = document.createElement('canvas');
+        mGlow.width = w;
+        mGlow.height = h;
+        const mgCtx = mGlow.getContext('2d');
+        const mBlurPx = Math.max(0, mBlur * scaleFactor);
+        const mSatPct = Math.max(0, 100 + mSaturation);
+        mgCtx.filter = `blur(${mBlurPx.toFixed(1)}px) saturate(${mSatPct}%) hue-rotate(${mHue}deg)`;
+        mgCtx.drawImage(mThreshold, 0, 0, w, h);
+        mgCtx.filter = 'none';
+
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#05070a';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(mGlow, 0, 0, w, h);
+        return;
+      }
+
       // 1. L1: Highlight Extraction Diffusion
-      if (state.diffVisible && (state.diffOpacity > 0 || isPreviewingMask)) {
+      if (state.diffVisible && state.diffOpacity > 0) {
         const thresholdCanvas = document.createElement('canvas');
         thresholdCanvas.width = w;
         thresholdCanvas.height = h;
@@ -1071,28 +1109,15 @@
         gCtx.drawImage(thresholdCanvas, 0, 0, w, h);
         gCtx.filter = 'none';
 
-        if (isPreviewingMask) {
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = '#05070a';
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(glowCanvas, 0, 0, w, h);
-          return;
-        }
-
         ctx.save();
         ctx.globalCompositeOperation = state.diffBlend;
         ctx.globalAlpha = state.diffOpacity / 100;
         ctx.drawImage(glowCanvas, 0, 0, w, h);
         ctx.restore();
-      } else if (isPreviewingMask) {
-        ctx.fillStyle = '#05070a';
-        ctx.fillRect(0, 0, w, h);
-        return;
       }
 
       // 1b. Diffusion No.2 (double application from the same source highlights)
-      if (state.diff2Visible && state.diff2Opacity > 0 && !isPreviewingMask) {
+      if (state.diff2Visible && state.diff2Opacity > 0) {
         const t2 = document.createElement('canvas');
         t2.width = w; t2.height = h;
         const t2Ctx = t2.getContext('2d');
@@ -1211,7 +1236,7 @@
         state.showGradHandles &&
         state.gradVisible &&
         !isComparing &&
-        !isPreviewingMask
+        !maskPreviewLayer
       );
     }
 
@@ -1825,15 +1850,15 @@
         if (!fullSourceCanvas.width || !fullSourceCanvas.height) return;
 
         const wasComparing = isComparing;
-        const wasMask = isPreviewingMask;
+        const wasMask = maskPreviewLayer;
         isComparing = false;
-        isPreviewingMask = false;
+        maskPreviewLayer = null;
 
         const outCanvas = document.createElement('canvas');
         renderPipeline(fullSourceCanvas, outCanvas, 1.0);
 
         isComparing = wasComparing;
-        isPreviewingMask = wasMask;
+        maskPreviewLayer = wasMask;
 
         const fileName = `${getBaseExportPrefix()}_${getTimestampString()}.png`;
 
@@ -1900,8 +1925,8 @@
         selectBtn.innerHTML = `<span class="text-[10px] font-mono ${meta.badgeColor}">${levelNum}</span><span style="color:#f3f4f6">${meta.short}</span>`;
         selectBtn.addEventListener('click', () => {
           state.activeLayer = key;
-          if (key !== 'diffusion' && key !== 'diffusion2' && isPreviewingMask) {
-            isPreviewingMask = false;
+          if (maskPreviewLayer) {
+            maskPreviewLayer = (key === 'diffusion' || key === 'diffusion2') ? key : null;
           }
           updateUIFromState();
         });
@@ -2061,8 +2086,8 @@
       const maskBtn2 = document.getElementById('previewMaskBtn2');
       const maskOnCls = 'shrink-0 mt-3 px-2.5 py-2 rounded-xl text-xs font-semibold bg-blue-500/25 text-blue-300 border border-blue-500/50 transition active:scale-95';
       const maskOffCls = 'shrink-0 mt-3 px-2.5 py-2 rounded-xl text-xs font-medium bg-panelSub hover:bg-white/5 text-gray-300 border border-borderSubtle transition active:scale-95';
-      maskBtn.className = isPreviewingMask ? maskOnCls : maskOffCls;
-      if (maskBtn2) maskBtn2.className = isPreviewingMask ? maskOnCls : maskOffCls;
+      maskBtn.className = maskPreviewLayer === 'diffusion' ? maskOnCls : maskOffCls;
+      if (maskBtn2) maskBtn2.className = maskPreviewLayer === 'diffusion2' ? maskOnCls : maskOffCls;
 
       // Color Inputs
       document.getElementById('colorOpacity').value = state.colorOpacity;
@@ -2109,8 +2134,8 @@
       const modeBadge = document.getElementById('viewModeBadge');
       if (isComparing) {
         modeBadge.textContent = '元画像 (Before)';
-      } else if (isPreviewingMask) {
-        modeBadge.textContent = '抽出マスク';
+      } else if (maskPreviewLayer) {
+        modeBadge.textContent = maskPreviewLayer === 'diffusion2' ? '抽出マスク (Difu-B)' : '抽出マスク (Difu-A)';
       } else {
         modeBadge.textContent = '仕上げプレビュー';
       }
@@ -2160,11 +2185,11 @@
       bindInput('diff2Hue', 'diff2Hue', true);
 
       document.getElementById('previewMaskBtn').addEventListener('click', () => {
-        isPreviewingMask = !isPreviewingMask;
+        maskPreviewLayer = maskPreviewLayer === 'diffusion' ? null : 'diffusion';
         updateUIFromState();
       });
       document.getElementById('previewMaskBtn2').addEventListener('click', () => {
-        isPreviewingMask = !isPreviewingMask;
+        maskPreviewLayer = maskPreviewLayer === 'diffusion2' ? null : 'diffusion2';
         updateUIFromState();
       });
 
@@ -2215,7 +2240,7 @@
         state.isRightHanded = keepHandedness;
         state.activeLayer = keepActiveLayer;
         selectedFullPresetId = null;
-        isPreviewingMask = false;
+        maskPreviewLayer = null;
         renderPresets();
         updateUIFromState();
         showToast('パラメータを初期化しました');
