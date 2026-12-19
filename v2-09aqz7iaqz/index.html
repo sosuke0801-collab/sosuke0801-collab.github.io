@@ -1862,17 +1862,42 @@
 
         const fileName = `${getBaseExportPrefix()}_${getTimestampString()}.png`;
 
-        outCanvas.toBlob((blob) => {
-          if (!blob) return;
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = fileName;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          setTimeout(() => URL.revokeObjectURL(url), 5000);
-          showToast(`${fileName} を保存しました`);
+        outCanvas.toBlob(async (blob) => {
+          if (!blob) { showToast('保存に失敗しました（画像の生成エラー）'); return; }
+
+          const downloadViaLink = () => {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            // Keep the URL alive long enough for large PNGs to finish downloading.
+            setTimeout(() => URL.revokeObjectURL(url), 120000);
+            showToast(`${fileName} を保存しました`);
+          };
+
+          // In an installed PWA (standalone) / mobile browser, a programmatic
+          // blob download can be silently dropped even though the click fires.
+          // Use the native share sheet there so the file can be saved reliably.
+          const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if ((isStandalone || isMobile) && navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: fileName });
+              showToast(`${fileName} を保存しました`);
+            } catch (err) {
+              if (err && err.name === 'AbortError') {
+                showToast('保存をキャンセルしました');
+              } else {
+                downloadViaLink();
+              }
+            }
+          } else {
+            downloadViaLink();
+          }
         }, 'image/png');
       });
     }
