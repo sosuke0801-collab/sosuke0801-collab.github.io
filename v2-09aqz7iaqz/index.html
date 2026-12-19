@@ -706,6 +706,21 @@
     </div>
   </div>
 
+  <!-- Modal for Saving Exported PNG on Mobile / PWA -->
+  <div id="exportSaveModal" class="hidden fixed inset-0 z-[80] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-panel border border-borderSubtle rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3">
+      <h3 class="text-sm font-bold text-white">PNGを保存</h3>
+      <img id="exportSaveImg" alt="書き出した画像" class="w-full max-h-[50vh] object-contain rounded-xl border border-borderSubtle bg-black/40" />
+      <p id="exportSaveName" class="text-[11px] font-mono text-gray-400 break-all"></p>
+      <p class="text-xs text-gray-300">画像を長押しして「画像をダウンロード」でも保存できるよ。</p>
+      <div class="flex gap-2">
+        <a id="exportDownloadLink" href="#" download class="flex-1 text-center px-3 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition active:scale-95">ダウンロード</a>
+        <button id="exportShareBtn" type="button" class="flex-1 px-3 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-gray-100 border border-borderSubtle transition active:scale-95">共有する</button>
+        <button id="exportSaveCloseBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 text-gray-300 border border-borderSubtle transition active:scale-95">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gray-900/95 text-white text-xs font-medium border border-white/15 shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
     保存しました
@@ -1879,22 +1894,39 @@
           };
 
           // In an installed PWA (standalone) / mobile browser, a programmatic
-          // blob download can be silently dropped even though the click fires.
-          // Use the native share sheet there so the file can be saved reliably.
+          // blob download can be silently dropped even though the click fires,
+          // and the share sheet may not offer a save destination. Show the
+          // exported image in a modal instead: the user can long-press it to
+          // save, tap a real download link, or share it.
           const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
           const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-          const file = new File([blob], fileName, { type: 'image/png' });
-          if ((isStandalone || isMobile) && navigator.canShare && navigator.canShare({ files: [file] })) {
-            try {
-              await navigator.share({ files: [file], title: fileName });
-              showToast(`${fileName} を保存しました`);
-            } catch (err) {
-              if (err && err.name === 'AbortError') {
-                showToast('保存をキャンセルしました');
-              } else {
-                downloadViaLink();
+          if (isStandalone || isMobile) {
+            const url = URL.createObjectURL(blob);
+            const file = new File([blob], fileName, { type: 'image/png' });
+            const modalEl = document.getElementById('exportSaveModal');
+            const imgEl = document.getElementById('exportSaveImg');
+            const nameEl = document.getElementById('exportSaveName');
+            const dlEl = document.getElementById('exportDownloadLink');
+            const shareBtn = document.getElementById('exportShareBtn');
+            const closeBtn = document.getElementById('exportSaveCloseBtn');
+            imgEl.src = url;
+            nameEl.textContent = fileName;
+            dlEl.href = url;
+            dlEl.download = fileName;
+            shareBtn.style.display = (navigator.canShare && navigator.canShare({ files: [file] })) ? '' : 'none';
+            shareBtn.onclick = async () => {
+              try {
+                await navigator.share({ files: [file], title: fileName });
+              } catch (err) {
+                if (!err || err.name !== 'AbortError') showToast('共有に失敗しました');
               }
-            }
+            };
+            closeBtn.onclick = () => {
+              modalEl.classList.add('hidden');
+              imgEl.removeAttribute('src');
+              setTimeout(() => URL.revokeObjectURL(url), 120000);
+            };
+            modalEl.classList.remove('hidden');
           } else {
             downloadViaLink();
           }
